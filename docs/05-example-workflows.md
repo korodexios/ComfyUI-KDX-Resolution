@@ -43,6 +43,8 @@ for a hires-fix pass.
 
 ## 4 Test several aspect ratios
 
+![AR Batch Tester workflow](images/batch-tester.webp)
+
 *KDX Resolution - 4 test several aspect ratios.json*
 
 🎲 AR Batch Tester (`1:1, 3:2, 2:3, 16:9, 9:16`, Sequential, seed *increment*) → 🎯 AutoRes Core

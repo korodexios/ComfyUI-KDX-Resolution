@@ -1,5 +1,7 @@
 # 02 Nodes
 
+![All twelve KDX Resolution nodes](images/nodes.webp)
+
 Twelve nodes, all in **KDX/Resolution**. They are headless: numbers and text in, numbers and text out,
 no images or tensors. Every input and output has a tooltip in the editor.
 
