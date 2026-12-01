@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.10 - 2026-12-01
+
+### Changed
+- The Comfy Registry package no longer contains tests, docs and developer tools (`.comfyignore`).
+
 ## 0.6.9 - 2026-12-01
 
 ### Fixed
