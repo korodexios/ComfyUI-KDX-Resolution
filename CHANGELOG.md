@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.9 - 2026-12-01
+
+### Fixed
+- Example workflow 3: nodes no longer overlap.
+
+### Changed
+- Shorter README with screenshots; the details moved to `docs/`.
+
 ## 0.6.8 - 2026-11-27
 
 ### Changed

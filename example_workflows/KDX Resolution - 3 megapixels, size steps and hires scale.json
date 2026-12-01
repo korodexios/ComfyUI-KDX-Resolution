@@ -134,7 +134,7 @@
       "type": "KDX_Resolution_Scaler",
       "pos": [
         440,
-        330
+        520
       ],
       "size": [
         320,
@@ -245,7 +245,7 @@
       "type": "KDX_Resolution_To_String",
       "pos": [
         800,
-        330
+        520
       ],
       "size": [
         280,
@@ -323,7 +323,7 @@
       "type": "PreviewAny",
       "pos": [
         1120,
-        330
+        520
       ],
       "size": [
         260,

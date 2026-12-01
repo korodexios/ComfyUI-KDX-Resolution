@@ -173,12 +173,12 @@ def megapixels_and_steps(c):
         "aspect_ratio": "16:9", "target_megapixels": 1.0, "alignment": "16"})
     step = wf.node("KDX_Resolution_Step", (440, 60), (320, 230), {
         "mode": "jump", "steps": 2, "direction": "up", "model_profile": "SDXL"}, title="2 sizes bigger, same AR")
-    scaler = wf.node("KDX_Resolution_Scaler", (440, 330), (320, 160), {"scale_factor": 1.5, "alignment": "16"},
+    scaler = wf.node("KDX_Resolution_Scaler", (440, 520), (320, 160), {"scale_factor": 1.5, "alignment": "16"},
                      title="hires fix x1.5")
     s1 = wf.node("KDX_Resolution_To_String", (800, 60), (280, 100))
-    s2 = wf.node("KDX_Resolution_To_String", (800, 330), (280, 100))
+    s2 = wf.node("KDX_Resolution_To_String", (800, 520), (280, 100))
     p1 = wf.node("PreviewAny", (1120, 60), (260, 120), title="stepped size")
-    p2 = wf.node("PreviewAny", (1120, 330), (260, 120), title="hires size")
+    p2 = wf.node("PreviewAny", (1120, 520), (260, 120), title="hires size")
     for src, dst in ((mp, step), (mp, scaler)):
         wf.link(src, "width", dst, "width")
         wf.link(src, "height", dst, "height")
