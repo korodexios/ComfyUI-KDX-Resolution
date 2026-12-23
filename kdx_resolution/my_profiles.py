@@ -73,6 +73,23 @@ def _read_file(path):
     return [p for p in items if isinstance(p, dict) and p.get("name")]
 
 
+def _load_for_change():
+    """The stored entries before a save or delete. Unlike load(), a file that exists but cannot be
+    understood is an error: writing over it would delete every profile in it."""
+    path = store_path()
+    if path and os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError) as e:
+            raise ValueError(f"{path} cannot be read ({e}). Correct it, or move it away to start again; "
+                             "nothing was changed") from e
+        if not isinstance(data, dict) or not isinstance(data.get("profiles", []), list):
+            raise ValueError(f"{path} is not a my-profiles file. Correct it, or move it away to start again; "
+                             "nothing was changed")
+    return load()
+
+
 def _stamp(path):
     try:
         return (path, os.path.getmtime(path), os.path.getsize(path))
@@ -291,7 +308,7 @@ def save(data):
         result = check(data)
         if not result["ok"]:
             return result
-        items = [dict(e) for e in load()]
+        items = [dict(e) for e in _load_for_change()]
         name = str(data.get("name")).strip()
         old = str(data.get("old_name") or "").strip()
         sizes = parse_sizes(data.get("text", ""), data.get("based_on"))[0]
@@ -314,8 +331,9 @@ def save(data):
 def delete(name):
     with _LOCK:
         _CACHE["stamp"] = None
-        items = [e for e in load() if e["name"] != name]
-        if len(items) == len(load()):
+        stored = _load_for_change()
+        items = [e for e in stored if e["name"] != name]
+        if len(items) == len(stored):
             return {"ok": False, "errors": [f"no profile named '{name}'"]}
         _write(items)
         return {"ok": True, "deleted": display_name(name)}

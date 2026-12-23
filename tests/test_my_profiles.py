@@ -140,6 +140,26 @@ class TestStore(MyProfilesCase):
         self.assertEqual(my_profiles.profiles(), {})
         self.assertNotIn("★", "".join(profile_names()))
 
+    def test_unreadable_file_is_never_overwritten(self):
+        self.save()
+        path = my_profiles.PATH_OVERRIDE
+        with open(path, encoding="utf-8") as f:
+            good = f.read()
+        for bad in (good.rstrip()[:-1] + ",}", "[]", '{"profiles": {}}'):
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(bad)
+            body = json.dumps({"name": "Second", "based_on": KREA, "text": "1:1 = 1024x1024"}).encode()
+            for action in ("save", "delete"):
+                result = routes.handle_my_profiles(action, body)
+                self.assertFalse(result["ok"])
+                self.assertIn(path, result["errors"][0])
+            with open(path, encoding="utf-8") as f:
+                self.assertEqual(f.read(), bad)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(good)
+        self.assertTrue(self.save(name="Second")["ok"])
+        self.assertEqual(len(my_profiles.load()), 2)
+
     def test_listing(self):
         self.save()
         data = my_profiles.listing()

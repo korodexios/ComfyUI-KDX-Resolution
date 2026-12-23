@@ -87,6 +87,7 @@ computed on the base model's grid as usual.
 
 - Stored in `<ComfyUI user dir>/kdx_resolution/my_profiles.json` (default `ComfyUI/user/`), outside
   the node pack, so `git pull` never touches it. Copy that file to use the profiles on another machine.
+  If you edit it by hand and it is no longer valid JSON, saving and deleting are refused until you correct it.
 - **Renaming** keeps the old name working in saved workflows. **Deleting** does not: such a workflow
   says the profile does not exist on this machine and asks you to pick another model.
 - A workflow stores only the profile's name. Someone without your file has to create the profile too.

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.11 - 2026-12-23
+
+### Fixed
+- My profiles: a `my_profiles.json` that cannot be read (for example after a typo) is no longer overwritten by
+  the next save, which deleted every other profile. Save and delete now say what is wrong with the file.
+- AR Extractor: decimal ratios are read whole (`2.39:1`, before: `39:1`), also after `--ar`. AutoRes Core and
+  Megapixel Selector accept them.
+- AR Validator: `2.16:9` no longer counts as `16:9`, and a number before the ratio (`model 2 16:9`) no longer
+  hides it.
+
 ## 0.6.10 - 2026-12-01
 
 ### Changed

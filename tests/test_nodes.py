@@ -151,6 +151,13 @@ class TestExtractor(unittest.TestCase):
         self.assertEqual(self.run_("marker", "a cat --ar 3:2 --seed 4"), ("3:2", False))
         self.assertEqual(self.run_("text", "model 2 16:9 shot"), ("16:9", False))
 
+    def test_decimal_ratios(self):
+        self.assertEqual(self.run_("text", "cinematic 2.35:1 frame"), ("2.35:1", False))
+        self.assertEqual(self.run_("json", '{"aspect_ratio": "2.39:1"}'), ("2.39:1", False))
+        self.assertEqual(self.run_("marker", "a cat --ar 1.85:1"), ("1.85:1", False))
+        self.assertEqual(self.run_("text", "a wide shot, 16:9."), ("16:9", False))
+        self.assertEqual(self.run_("text", "0.0:1"), ("1:1", True))
+
     def test_fallbacks(self):
         self.assertEqual(self.run_("json", ""), ("1:1", True))
         self.assertEqual(self.run_("json", "not json"), ("1:1", True))
@@ -176,6 +183,12 @@ class TestCore(unittest.TestCase):
         self.assertEqual((w, h), (1600, 688))
         self.assertIn("custom table", info)
 
+    def test_decimal_ar_from_the_extractor(self):
+        w, h, ar, _, _, info = core("2.39:1", "SDXL", mp=1.0)
+        self.assertEqual(ar, "2.39:1")
+        self.assertLess(abs(w / h / 2.39 - 1), 0.03)
+        self.assertNotIn("unusable", info)
+
     def test_unknown_ar_uses_fallback(self):
         w, h, ar, _, fb, _ = core("garbage", "SDXL", fallback_ar="16:9")
         self.assertEqual((w, h, ar, fb), (1344, 768, "16:9", True))
@@ -185,6 +198,9 @@ class TestSmallNodes(unittest.TestCase):
     def test_validator(self):
         self.assertEqual(call(KDX_AR_Validator, text_to_check="use 16/9", known_ratios="1:1, 16:9"), (True, "16:9"))
         self.assertEqual(call(KDX_AR_Validator, text_to_check="5:4", known_ratios="1:1"), (False, ""))
+        self.assertEqual(call(KDX_AR_Validator, text_to_check="2.16:9", known_ratios="16:9"), (False, ""))
+        self.assertEqual(call(KDX_AR_Validator, text_to_check="2.39:1", known_ratios="16:9, 2.39:1"), (True, "2.39:1"))
+        self.assertEqual(call(KDX_AR_Validator, text_to_check="model 2 16:9", known_ratios="16:9"), (True, "16:9"))
 
     def test_reverse_matcher(self):
         self.assertEqual(call(KDX_Reverse_AR_Matcher, width=1920, height=1080), ("16:9", 1.7778))

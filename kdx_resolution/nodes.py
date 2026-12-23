@@ -103,10 +103,11 @@ class KDX_AR_Extractor:
 
     # --ar3:2  /  --ar 3:2  /  --aspect 16:9  /  --aspect-ratio 9:16
     _MARKER_RE = re.compile(
-        r"--(?:ar|aspect(?:-ratio)?)\s*[:=]?\s*(\d+\s*[:/x]\s*\d+)",
+        r"--(?:ar|aspect(?:-ratio)?)\s*[:=]?\s*(\d+(?:\.\d+)?\s*[:/x]\s*\d+(?:\.\d+)?)",
         re.IGNORECASE,
     )
-    _AR_RE = re.compile(r"(?<!\d)(\d{1,4})\s*[:/xX]\s*(\d{1,4})(?!\d)")
+    # Decimal sides too (2.39:1); a match never starts inside a number.
+    _AR_RE = re.compile(r"(?<!\d)(?<!\d\.)(\d{1,4}(?:\.\d{1,4})?)\s*[:/xX]\s*(\d{1,4}(?:\.\d{1,4})?)(?!\d)")
 
     def extract(self, mode, input_text, key="aspect_ratio", fallback_value="1:1"):
         fallback = (str(fallback_value).strip(), True)
@@ -163,7 +164,7 @@ class KDX_AR_Extractor:
         # First W:H / W/H / WxH with both sides > 0.  Lookarounds avoid false
         # positives from adjacent digits ("model 2 16:9" must not match "216:9").
         for m in self._AR_RE.finditer(str(text)):
-            if int(m.group(1)) > 0 and int(m.group(2)) > 0:
+            if float(m.group(1)) > 0 and float(m.group(2)) > 0:
                 return f"{m.group(1)}:{m.group(2)}"
         return ""
 
@@ -621,10 +622,10 @@ class KDX_AutoResolution_Core:
                 ar, ar_frac, is_fallback = fb, fb_frac, True
         ar_shown = labels.get(ar, ar)
         if ar not in labels and not is_fallback:
-            # keep a simple input spelling ("21:9" rather than the reduced "7:3")
+            # keep a simple input spelling ("21:9" rather than the reduced "7:3", "2.39:1" not "239:100")
             typed = _norm_ar(ar_input)
             parts = typed.split(":")
-            if _reduce_ar(typed) == ar and all(x.isdigit() and int(x) <= 100 for x in parts):
+            if _reduce_ar(typed) == ar and all(re.fullmatch(r"\d+(?:\.\d+)?", x) and float(x) <= 100 for x in parts):
                 ar_shown = typed
         final_ar = ar_shown
 
@@ -726,10 +727,9 @@ class KDX_AR_Validator:
         for r in str(known_ratios).split(","):
             if r.strip():
                 allowed.setdefault(_reduce_ar(r), _norm_ar(r))
-        clean = str(text_to_check).replace(" ", "")
-        m = re.search(r"(\d+[:/xX]\d+)", clean)
+        m = KDX_AR_Extractor._AR_RE.search(str(text_to_check))
         if m:
-            key = _reduce_ar(m.group(1))
+            key = _reduce_ar(m.group(0))
             if key in allowed:
                 return (True, allowed[key])
         return (False, "")

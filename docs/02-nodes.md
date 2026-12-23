@@ -142,7 +142,7 @@ Feed `extracted_ar` into AutoRes Core.
 | `is_fallback` | true when `fallback_value` was returned |
 
 JSON mode also finds JSON inside prose or a ```` ```json ```` fence, and reads values like
-`"16:9 (wide)"`.
+`"16:9 (wide)"`. Decimal ratios work in every mode: `2.39:1` stays `2.39:1`, and AutoRes Core accepts it.
 
 | `mode` | `input_text` | `key` | Result |
 |---|---|---|---|

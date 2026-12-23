@@ -24,18 +24,18 @@ def _norm_ar(ar: str) -> str:
     return ar
 
 
+_AR_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
 def _parse_ar_to_fraction(ar: str):
-    """Return Fraction(w, h) for a normalized AR string, or None."""
-    try:
-        parts = ar.split(":")
-        if len(parts) != 2:
-            return None
-        w, h = int(parts[0]), int(parts[1])
-        if w <= 0 or h <= 0:
-            return None
-        return Fraction(w, h)
-    except (ValueError, IndexError):
+    """Return Fraction(w, h) for a normalized AR string ('16:9', '2.39:1'), or None."""
+    parts = ar.split(":")
+    if len(parts) != 2 or not all(_AR_NUMBER.fullmatch(p) for p in parts):
         return None
+    w, h = Fraction(parts[0]), Fraction(parts[1])
+    if w <= 0 or h <= 0:
+        return None
+    return w / h
 
 
 def _reduce_ar(ar: str) -> str:
