@@ -1,8 +1,8 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { ComfyWidgets } from "../../scripts/widgets.js";
-import { ensureTheme } from "./kdx_resolution/theme.mjs?v=0.7.0";
-import { addInfoMenu, followInfoSetting, infoShown, setupInfo } from "./kdx_resolution/infobox.mjs?v=0.7.0";
+import { ensureTheme } from "./kdx_resolution/theme.mjs?v=0.7.1";
+import { addInfoMenu, followInfoSetting, infoShown, setupInfo } from "./kdx_resolution/infobox.mjs?v=0.7.1";
 
 // A read-only text box at the bottom of every KDX-Resolution node that says
 // which size the node gives and why (native table, custom table, lattice,

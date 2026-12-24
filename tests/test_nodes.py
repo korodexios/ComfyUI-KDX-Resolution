@@ -63,6 +63,20 @@ class TestComfyContract(unittest.TestCase):
 
 
 class TestPromptExtractor(unittest.TestCase):
+    def test_decimal_ratios(self):
+        for text, ar in (("a ship at sea, 2.39:1, dusk", "2.39:1"), ("a ship 1:1.85.", "1:1.85"),
+                         ("a ship --ar 2.35:1", "2.35:1"), ('{"aspect_ratio": "2.39:1", "prompt": "a ship"}', "2.39:1"),
+                         ("--ar 1.5x1 ship", "1.5:1"), ("aspect ratio: 16:9.5", "16:9.5"), ("ship 3:4.", "3:4")):
+            with self.subTest(text=text):
+                out = self.run_(text)
+                self.assertEqual((out[1], out[5]), (ar, True))
+        for text in ("ship <lora:sea:0.8:1>", "(ship:1.2)", "ship <lora:sea:1.0:1.0>", "f/2.8 ship", "SD 1.5/2.1 ship"):
+            with self.subTest(text=text):
+                self.assertFalse(self.run_(text)[5])
+        out = self.run_("a ship, 2.39:1, dusk", remove_found=True)
+        self.assertEqual(out[0], "a ship, dusk")
+        self.assertEqual(self.run_("size: 1024.0x768.0")[2:4], (1024, 768))
+
     def run_(self, text, **kw):
         from kdx_resolution.nodes import KDX_Prompt_Extractor
         return call(KDX_Prompt_Extractor, input_text=text, **kw)

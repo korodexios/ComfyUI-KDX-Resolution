@@ -175,7 +175,7 @@ class KDX_AR_Extractor:
 class KDX_Prompt_Extractor:
     """Pull an aspect ratio, a resolution and/or one custom value out of a prompt.
 
-    - AR:         16:9, 16/9, 3x2           (small numbers with x, or any W:H / W/H)
+    - AR:         16:9, 16/9, 3x2, 2.39:1   (small numbers with x, or any W:H / W/H)
     - resolution: 1920x1080, 1920*1080, 1920 × 1080   (both sides >= 64 with x * ×)
     - custom key: ``key: value``, ``key=value``, ``"key": "value"``, ``--key value``
       (works on broken JSON too: nothing is parsed, the text is only searched)
@@ -189,7 +189,7 @@ class KDX_Prompt_Extractor:
         r"""
         (?:(?P<marker>--(?:ar|aspect(?:-ratio)?|size|res(?:olution)?)\s*[:=]?\s*)
           |(?P<label>["']?\b(?:aspect[_ -]?ratio|ar|resolution|size|res)["']?\s*[:=]\s*["']?))?
-        (?<![\d.])(?P<a>\d{1,5})\s*(?P<sep>[:/xX×*])\s*(?P<b>\d{1,5})(?!\d)
+        (?<![\d.])(?P<a>\d{1,5}(?:\.\d{1,4})?)\s*(?P<sep>[:/xX×*])\s*(?P<b>\d{1,5}(?:\.\d{1,4})?)(?!\d)
         """,
         re.VERBOSE | re.IGNORECASE,
     )
@@ -244,10 +244,19 @@ class KDX_Prompt_Extractor:
     def _scan(cls, text, want_ar, want_res):
         items = []
         for m in cls._TOKEN_RE.finditer(text):
-            a, b, sep = int(m.group("a")), int(m.group("b")), m.group("sep")
-            if a <= 0 or b <= 0:
+            a, b, sep = m.group("a"), m.group("b"), m.group("sep")
+            if float(a) <= 0 or float(b) <= 0:
                 continue
-            is_res = sep not in ":/" and a >= cls.RES_MIN_SIDE and b >= cls.RES_MIN_SIDE
+            if "." in a + b:
+                # without a name only the way film ratios are written (2.39:1, 1:1.85): a prompt has other decimals
+                # too, such as <lora:name:0.8:1>
+                named = m.group("marker") or m.group("label")
+                plain = sep == ":" and "1" in (a, b) and text[:m.start("a")].rstrip()[-1:] != ":"
+                if not (named or plain):
+                    continue
+            else:
+                a, b = int(a), int(b)
+            is_res = sep not in ":/" and float(a) >= cls.RES_MIN_SIDE and float(b) >= cls.RES_MIN_SIDE
             if is_res and not want_res or not is_res and not want_ar:
                 continue
             start, end = m.start(), m.end()
@@ -401,7 +410,7 @@ class KDX_Prompt_Extractor:
         if best_ar:
             ar = f"{best_ar['a']}:{best_ar['b']}"
         if best_res:
-            width, height = best_res["a"], best_res["b"]
+            width, height = round(float(best_res["a"])), round(float(best_res["b"]))
         if best_custom:
             custom = best_custom["value"]
 

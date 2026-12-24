@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1 - 2026-12-24
+
+### Fixed
+- **Prompt Extractor** finds decimal ratios such as `2.39:1`, `1:1.85` or `--ar 2.35:1`. Before, it missed them or read
+  `1:1.85` as `1:1`. Weights in a prompt (`<lora:name:0.8:1>`) are not taken for a ratio.
+
 ## 0.7.0 - 2026-12-24
 
 ### Changed
