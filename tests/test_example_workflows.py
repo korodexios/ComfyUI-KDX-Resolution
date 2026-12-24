@@ -20,6 +20,8 @@ def to_api_prompt(wf):
     links = {link[0]: link for link in wf["links"]}
     prompt = {}
     for node in wf["nodes"]:
+        if node["type"] == "MarkdownNote":
+            continue
         inputs = {}
         if node["type"] in NODE_CLASS_MAPPINGS:
             values = iter(node["widgets_values"])
@@ -77,6 +79,7 @@ class TestExampleWorkflows(unittest.TestCase):
             with open(os.path.join(FOLDER, fname), encoding="utf-8") as f:
                 wf = json.load(f)
             with self.subTest(workflow=fname):
+                self.assertTrue(any(n["type"] == "MarkdownNote" for n in wf["nodes"]), "no note")
                 self.assertTrue(any(n["type"] == "PreviewAny" for n in wf["nodes"]), "no output node")
                 prompt = to_api_prompt(wf)
                 results = execute(prompt)

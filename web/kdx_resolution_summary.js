@@ -1,7 +1,8 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { ComfyWidgets } from "../../scripts/widgets.js";
-import { ensureTheme } from "./kdx_resolution/theme.mjs?v=0.6.11";
+import { ensureTheme } from "./kdx_resolution/theme.mjs?v=0.7.0";
+import { addInfoMenu, followInfoSetting, infoShown, setupInfo } from "./kdx_resolution/infobox.mjs?v=0.7.0";
 
 // A read-only text box at the bottom of every KDX-Resolution node that says
 // which size the node gives and why (native table, custom table, lattice,
@@ -13,6 +14,7 @@ import { ensureTheme } from "./kdx_resolution/theme.mjs?v=0.6.11";
 // * Inputs that come from other nodes are only known during a run; the box
 //   then says so and keeps the last run's result.
 //
+// The box is hidden until it is switched on: right-click the node, or Settings > KDX for all nodes.
 // The box is not saved in the workflow and not sent to the backend, so it
 // does not shift saved widget values.
 
@@ -65,6 +67,7 @@ function addSummaryWidget(node) {
     w.inputEl.placeholder = "The resulting size appears here.";
     w.inputEl.classList.add("kdxr-root", "kdxr-summary");
   }
+  setupInfo(node, (n) => getWidget(n, WIDGET));
   const size = node.computeSize?.();
   if (size && node.size && node.size[1] < size[1]) node.setSize?.([Math.max(node.size[0], size[0]), size[1]]);
 }
@@ -130,10 +133,12 @@ function hookWidgets(node) {
 
 app.registerExtension({
   name: "KDX.ResolutionSummary",
+  setup() { followInfoSetting(); },
 
   async beforeRegisterNodeDef(nodeType, nodeData) {
     if (nodeData?.category !== CATEGORY) return;
     nodeType.prototype._kdxResolution = true;
+    addInfoMenu(nodeType);
 
     const origExecuted = nodeType.prototype.onExecuted;
     nodeType.prototype.onExecuted = function (message) {
@@ -142,6 +147,11 @@ app.registerExtension({
       if (text !== undefined) {
         this._kdxLastRun = text;
         show(this, `${text}\n${TAG_RUN}`);
+        const warnings = text.split("\n").filter((l) => l.startsWith("⚠")).join("\n");
+        if (warnings && warnings !== this._kdxTold && !infoShown(this)) { // a warning must not hide with the box
+          app.extensionManager?.toast?.add({ severity: "warn", summary: this.title, detail: warnings, life: 8000 });
+        }
+        this._kdxTold = warnings;
       }
       return r;
     };
@@ -163,6 +173,7 @@ app.registerExtension({
 
   loadedGraphNode(node) {
     if (!node._kdxResolution) return;
+    setupInfo(node, (n) => getWidget(n, WIDGET));
     hookWidgets(node);
     schedule(node);
   },

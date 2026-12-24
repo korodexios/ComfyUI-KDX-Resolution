@@ -1,5 +1,5 @@
 {
-  "last_node_id": 4,
+  "last_node_id": 5,
   "last_link_id": 4,
   "nodes": [
     {
@@ -203,6 +203,30 @@
       },
       "widgets_values": [],
       "title": "info (which rule was used)"
+    },
+    {
+      "id": 5,
+      "type": "MarkdownNote",
+      "title": "Read me",
+      "pos": [
+        40,
+        -194
+      ],
+      "size": [
+        820,
+        184
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## KDX Resolution 2 - LLM JSON aspect ratio to latent\n\nThe language model decides the shape of the picture, the node makes a size that suits the image model.\n\n1. **AR Extractor** finds `aspect_ratio` in the answer. Connect the output of KDX LLM Chat instead of the example text.\n2. **AutoResolution** turns 21:9 into width and height for the chosen model.\n\nIf there is no ratio in the answer, the fallback in the first node is used."
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
     }
   ],
   "links": [

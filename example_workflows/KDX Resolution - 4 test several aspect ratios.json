@@ -1,5 +1,5 @@
 {
-  "last_node_id": 5,
+  "last_node_id": 6,
   "last_link_id": 6,
   "nodes": [
     {
@@ -247,6 +247,30 @@
       },
       "widgets_values": [],
       "title": "size"
+    },
+    {
+      "id": 6,
+      "type": "MarkdownNote",
+      "title": "Read me",
+      "pos": [
+        40,
+        -162
+      ],
+      "size": [
+        820,
+        152
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## KDX Resolution 4 - test several aspect ratios\n\nWhich shape suits the prompt? Each queued run takes the next ratio from the list.\n\n1. Write the ratios into the list.\n2. Set the number of runs next to the Run button to the number of ratios, then Run."
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
     }
   ],
   "links": [

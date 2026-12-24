@@ -51,7 +51,8 @@ Node colours: green = produces a size, purple = works with aspect-ratio text, bl
 
 ## What size will I get? — the result box
 
-Every node has a read-only box at the bottom that tells you the result and why:
+Every node can show a read-only box that tells you the result and why. It is hidden to keep the nodes small. Switch it on
+with a right-click the node > **Show info in the node**, or **Settings > KDX > Show info inside the nodes** for all nodes:
 
 ```
 📐 1600 × 688 px   ·   ~21:9   ·   1.05 MP

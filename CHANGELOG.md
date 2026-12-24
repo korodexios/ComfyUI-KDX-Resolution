@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 - 2026-12-24
+
+### Changed
+- The nodes are smaller: the **result box is hidden** until you switch it on. For one node: right-click > *Show info in
+  the node*. For all: *Settings > KDX > Show info inside the nodes*. A warning (⚠) still appears as a message after a run.
+
+### Added
+- The example workflows have a note that explains them.
+
 ## 0.6.11 - 2026-12-23
 
 ### Fixed

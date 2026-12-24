@@ -29,7 +29,7 @@ Standard library only: no `pip install`, Python 3.10+.
 2. Choose your `model`, then a `preset` from that model's own list.
 3. Connect `width` and `height` to Empty Latent Image and press **Run**.
 
-The box at the bottom of the node shows the size before you run anything. More:
+To see the size before you run anything: right-click the node > **Show info in the node**. More:
 [Quick start](docs/01-quick-start.md).
 
 ## Features
@@ -37,7 +37,7 @@ The box at the bottom of the node shows the size before you run anything. More:
 ### It tells you what you get, and why
 
 Every node has a **result box**: the size, its real ratio and megapixels, and which rule was used. It updates while you
-edit.
+edit. It is off by default; right-click a node, or *Settings > KDX* for all of them.
 
 ### From an aspect ratio to a size
 

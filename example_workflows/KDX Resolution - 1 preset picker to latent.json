@@ -1,5 +1,5 @@
 {
-  "last_node_id": 3,
+  "last_node_id": 4,
   "last_link_id": 3,
   "nodes": [
     {
@@ -11,7 +11,7 @@
       ],
       "size": [
         380,
-        200
+        234
       ],
       "flags": {},
       "order": 0,
@@ -142,6 +142,30 @@
       },
       "widgets_values": [],
       "title": "label"
+    },
+    {
+      "id": 4,
+      "type": "MarkdownNote",
+      "title": "Read me",
+      "pos": [
+        40,
+        -194
+      ],
+      "size": [
+        820,
+        184
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## KDX Resolution 1 - preset picker to latent\n\nThe simplest way: choose the model family and one of the sizes it was trained for.\n\n1. `profile` is the model, `preset` one of its sizes.\n2. `width` and `height` go into the empty latent.\n\nTo see the size inside the node before a run: right-click it > **Show info in the node**."
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
     }
   ],
   "links": [

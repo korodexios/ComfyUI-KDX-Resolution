@@ -118,6 +118,13 @@ class Workflow:
         src["outputs"][src_slot]["links"].append(link_id)
         self.links.append([link_id, src_id, src_slot, dst_id, slot, typ])
 
+    def note(self, text, height):
+        """A note above the other nodes."""
+        self.nodes.append({
+            "id": len(self.nodes) + 1, "type": "MarkdownNote", "title": "Read me", "pos": [40, -height - 10],
+            "size": [820, height], "flags": {}, "order": len(self.nodes), "mode": 0, "inputs": [], "outputs": [],
+            "properties": {}, "widgets_values": [text], "color": "#432", "bgcolor": "#653"})
+
     def to_json(self):
         nodes = []
         for node in self.nodes:
@@ -140,7 +147,7 @@ class Workflow:
 
 def preset_to_latent(c):
     wf = Workflow(c)
-    picker = wf.node("KDX_Preset_Picker", (40, 60), (380, 200), {
+    picker = wf.node("KDX_Preset_Picker", (40, 60), (380, 234), {
         "model": "SDXL", "preset": "SDXL | ~16:9 | 1344x768"})
     latent = wf.node("EmptyLatentImage", (470, 60), (300, 110))
     label = wf.node("PreviewAny", (470, 220), (300, 120), title="label")
@@ -171,7 +178,7 @@ def megapixels_and_steps(c):
     wf = Workflow(c)
     mp = wf.node("KDX_Megapixel_Selector", (40, 60), (360, 260), {
         "aspect_ratio": "16:9", "target_megapixels": 1.0, "alignment": "16"})
-    step = wf.node("KDX_Resolution_Step", (440, 60), (320, 230), {
+    step = wf.node("KDX_Resolution_Step", (440, 60), (320, 262), {
         "mode": "jump", "steps": 2, "direction": "up", "model_profile": "SDXL"}, title="2 sizes bigger, same AR")
     scaler = wf.node("KDX_Resolution_Scaler", (440, 520), (320, 160), {"scale_factor": 1.5, "alignment": "16"},
                      title="hires fix x1.5")
@@ -209,6 +216,45 @@ def batch_test_ratios(c):
     return wf
 
 
+#: The “Read me” note of every example.
+NOTES = {
+    "KDX Resolution - 1 preset picker to latent": (
+        "## KDX Resolution 1 - preset picker to latent\n"
+        "\n"
+        "The simplest way: choose the model family and one of the sizes it was trained for.\n"
+        "\n"
+        "1. `profile` is the model, `preset` one of its sizes.\n"
+        "2. `width` and `height` go into the empty latent.\n"
+        "\n"
+        "To see the size inside the node before a run: right-click it > **Show info in the node**.", 184),
+    "KDX Resolution - 2 LLM JSON aspect ratio to latent": (
+        "## KDX Resolution 2 - LLM JSON aspect ratio to latent\n"
+        "\n"
+        "The language model decides the shape of the picture, the node makes a size that suits the image "
+        "model.\n"
+        "\n"
+        "1. **AR Extractor** finds `aspect_ratio` in the answer. Connect the output of KDX LLM Chat instead "
+        "of the example text.\n"
+        "2. **AutoResolution** turns 21:9 into width and height for the chosen model.\n"
+        "\n"
+        "If there is no ratio in the answer, the fallback in the first node is used.", 184),
+    "KDX Resolution - 3 megapixels, size steps and hires scale": (
+        "## KDX Resolution 3 - megapixels, size steps and hires scale\n"
+        "\n"
+        "Three small tools for sizes. They do not depend on each other, use only the one you need.\n"
+        "\n"
+        "- **Megapixel Selector**: a ratio and a number of megapixels give width and height\n"
+        "- **Resolution Step**: the next larger or smaller size the model knows\n"
+        "- **Resolution Scaler**: the size for a second, larger pass, rounded to what the model can take", 152),
+    "KDX Resolution - 4 test several aspect ratios": (
+        "## KDX Resolution 4 - test several aspect ratios\n"
+        "\n"
+        "Which shape suits the prompt? Each queued run takes the next ratio from the list.\n"
+        "\n"
+        "1. Write the ratios into the list.\n"
+        "2. Set the number of runs next to the Run button to the number of ratios, then Run.", 152),
+}
+
 EXAMPLES = {
     "KDX Resolution - 1 preset picker to latent": preset_to_latent,
     "KDX Resolution - 2 LLM JSON aspect ratio to latent": llm_json_to_resolution,
@@ -219,7 +265,12 @@ EXAMPLES = {
 
 def build_all(classes=None):
     classes = classes or load_classes()
-    return {name: build(classes).to_json() for name, build in EXAMPLES.items()}
+    out = {}
+    for name, build in EXAMPLES.items():
+        wf = build(classes)
+        wf.note(*NOTES[name])
+        out[name] = wf.to_json()
+    return out
 
 
 def dumps(data):
